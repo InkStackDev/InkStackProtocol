@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metalib version="1.0" desc="WS 网关私信 RPC 协议定义">
+    <header name="protocol_gw_chat" desc="WS 网关私信 RPC 协议定义">
+
+        <macro name="GW_CMD_CHAT_SEND" value="300" type="int" desc="发送私信"/>
+        <macro name="GW_CMD_CHAT_READ" value="301" type="int" desc="标记私信已读"/>
+
+        <struct name="ChatSendReq" desc="发送私信请求" serialize="true">
+            <entry name="Uid" type="bigint" desc="发送者用户ID"/>
+            <entry name="ConversationId" type="bigint" desc="会话ID"/>
+            <entry name="ClientId" type="string" desc="客户端消息序号，用于 ACK 对齐"/>
+            <entry name="Text" type="string" desc="消息正文"/>
+        </struct>
+
+        <struct name="ChatSendRsp" desc="发送私信响应" serialize="true">
+            <entry name="Code" type="int" desc="错误码，0表示成功"/>
+            <entry name="ErrMsg" type="string" desc="错误信息"/>
+            <entry name="ConversationId" type="bigint" desc="会话ID"/>
+            <entry name="ClientId" type="string" desc="原样回传的客户端消息序号"/>
+            <entry name="PeerId" type="bigint" desc="对方用户ID"/>
+            <entry name="RecipientOnline" type="bool" desc="对方当前是否在线"/>
+            <entry name="MessageId" type="bigint" desc="新消息ID"/>
+            <entry name="MessageText" type="string" desc="消息正文"/>
+            <entry name="MessageCreateTime" type="bigint" desc="消息创建时间（Unix 秒）"/>
+        </struct>
+
+        <struct name="ChatReadReq" desc="标记私信已读请求" serialize="true">
+            <entry name="Uid" type="bigint" desc="当前用户ID"/>
+            <entry name="ConversationId" type="bigint" desc="会话ID"/>
+        </struct>
+
+        <struct name="ChatReadRsp" desc="标记私信已读响应" serialize="true">
+            <entry name="Code" type="int" desc="错误码，0表示成功"/>
+            <entry name="ErrMsg" type="string" desc="错误信息"/>
+            <entry name="ConversationId" type="bigint" desc="会话ID"/>
+            <entry name="PeerId" type="bigint" desc="对方用户ID"/>
+            <entry name="RecipientOnline" type="bool" desc="对方当前是否在线"/>
+        </struct>
+
+    </header>
+</metalib>
