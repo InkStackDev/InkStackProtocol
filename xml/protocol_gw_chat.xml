@@ -37,5 +37,29 @@
             <entry name="RecipientOnline" type="bool" desc="对方当前是否在线"/>
         </struct>
 
+        <macro name="GW_CMD_PUSH" value="310" type="int" desc="推送给指定用户"/>
+        <macro name="GW_CMD_BROADCAST" value="311" type="int" desc="广播给全部网关连接"/>
+        <macro name="GW_CMD_CLOSE_USER" value="312" type="int" desc="关闭指定用户全部连接"/>
+        <macro name="GW_CMD_CLOSE_DEVICE" value="313" type="int" desc="关闭指定设备连接"/>
+
+        <struct name="PushReq" desc="网关推送请求" serialize="true">
+            <entry name="Uid" type="bigint" desc="目标用户ID"/>
+            <entry name="Message" type="string" desc="完整下行 JSON 帧"/>
+        </struct>
+
+        <struct name="BroadcastReq" desc="网关广播请求" serialize="true">
+            <entry name="Message" type="string" desc="完整下行 JSON 帧"/>
+        </struct>
+
+        <struct name="CloseUserReq" desc="关闭用户连接请求" serialize="true">
+            <entry name="Uid" type="bigint" desc="目标用户ID"/>
+            <entry name="Message" type="string" desc="关闭前发送的 JSON 帧，可为空"/>
+        </struct>
+
+        <struct name="CloseDeviceReq" desc="关闭设备连接请求" serialize="true">
+            <entry name="DeviceId" type="string" desc="设备ID（session hash）"/>
+            <entry name="Message" type="string" desc="关闭前发送的 JSON 帧，可为空"/>
+        </struct>
+
     </header>
 </metalib>

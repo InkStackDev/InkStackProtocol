@@ -11,6 +11,10 @@
 
 #define GW_CMD_CHAT_SEND 300 /* 发送私信 */
 #define GW_CMD_CHAT_READ 301 /* 标记私信已读 */
+#define GW_CMD_PUSH         310 /* 推送给指定用户 */
+#define GW_CMD_BROADCAST    311 /* 广播给全部网关连接 */
+#define GW_CMD_CLOSE_USER   312 /* 关闭指定用户全部连接 */
+#define GW_CMD_CLOSE_DEVICE 313 /* 关闭指定设备连接 */
 
 /**
  * @brief 发送私信请求
@@ -149,6 +153,101 @@ struct chen::rpc::Serialization<tagChatReadRsp> {
         u.ConversationId = ba->readFint64();
         u.PeerId = ba->readFint64();
         u.RecipientOnline = ba->readFint8() != 0;
+    }
+};
+
+/**
+ * @brief 网关推送请求
+ */
+struct tagPushReq {
+    int64_t Uid;         /* 目标用户ID */
+    std::string Message; /* 完整下行 JSON 帧 */
+};
+
+/**
+ * @brief RPC序列化适配器 - 自动生成
+ */
+template <>
+struct chen::rpc::Serialization<tagPushReq> {
+    static void write(ByteArray::ptr ba, const tagPushReq& u)
+    {
+        ba->writeFint64(u.Uid);
+        ba->writeStringVint(u.Message);
+    }
+
+    static void read(ByteArray::ptr ba, tagPushReq& u)
+    {
+        u.Uid = ba->readFint64();
+        u.Message = ba->readStringVint();
+    }
+};
+
+/**
+ * @brief 网关广播请求
+ */
+struct tagBroadcastReq {
+    std::string Message; /* 完整下行 JSON 帧 */
+};
+
+/**
+ * @brief RPC序列化适配器 - 自动生成
+ */
+template <>
+struct chen::rpc::Serialization<tagBroadcastReq> {
+    static void write(ByteArray::ptr ba, const tagBroadcastReq& u) { ba->writeStringVint(u.Message); }
+
+    static void read(ByteArray::ptr ba, tagBroadcastReq& u) { u.Message = ba->readStringVint(); }
+};
+
+/**
+ * @brief 关闭用户连接请求
+ */
+struct tagCloseUserReq {
+    int64_t Uid;         /* 目标用户ID */
+    std::string Message; /* 关闭前发送的 JSON 帧，可为空 */
+};
+
+/**
+ * @brief RPC序列化适配器 - 自动生成
+ */
+template <>
+struct chen::rpc::Serialization<tagCloseUserReq> {
+    static void write(ByteArray::ptr ba, const tagCloseUserReq& u)
+    {
+        ba->writeFint64(u.Uid);
+        ba->writeStringVint(u.Message);
+    }
+
+    static void read(ByteArray::ptr ba, tagCloseUserReq& u)
+    {
+        u.Uid = ba->readFint64();
+        u.Message = ba->readStringVint();
+    }
+};
+
+/**
+ * @brief 关闭设备连接请求
+ */
+struct tagCloseDeviceReq {
+    std::string DeviceId; /* 设备ID（session hash） */
+    std::string Message;  /* 关闭前发送的 JSON 帧，可为空 */
+};
+
+/**
+ * @brief RPC序列化适配器 - 自动生成
+ */
+template <>
+struct chen::rpc::Serialization<tagCloseDeviceReq> {
+    static void write(ByteArray::ptr ba, const tagCloseDeviceReq& u)
+    {
+        ba->writeStringVint(u.DeviceId);
+        ba->writeStringVint(u.Message);
+    }
+
+    static void read(ByteArray::ptr ba, tagCloseDeviceReq& u)
+    {
+        u.DeviceId = ba->readStringVint();
+        u.Message = ba->readStringVint();
     }
 };
 
